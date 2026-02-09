@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="so">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mini Shopping Calculator</title>
+    <style>
+        /* CSS Design - Violet and Pink Theme */
+        :root {
+            --primary-violet: #8b5cf6;
+            --secondary-pink: #ec4899;
+            --bg-light: #fdf2f8;
+            --text-dark: #1f2937;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-light);
+            color: var(--text-dark);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            width: 100%;
+            max-width: 500px;
+            padding: 2rem;
+            border-radius: 15px;
+            box-shadow: 0 10px 25px rgba(139, 92, 246, 0.2);
+            border-top: 5px solid var(--primary-violet);
+        }
+
+        h1 {
+            color: var(--primary-violet);
+            text-align: center;
+            margin-bottom: 1.5rem;
+            font-size: 1.8rem;
+        }
+
+        .input-group {
+            margin-bottom: 1rem;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            color: #4b5563;
+        }
+
+        input {
+            width: 100%;
+            padding: 0.8rem;
+            border: 2px solid #e5e7eb;
+            border-radius: 8px;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+
+        input:focus {
+            border-color: var(--secondary-pink);
+        }
+
+        .buttons {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-top: 1.5rem;
+        }
+
+        button {
+            padding: 0.8rem;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: opacity 0.3s, transform 0.1s;
+            color: white;
+        }
+
+        button:active {
+            transform: scale(0.98);
+        }
+
+        .btn-add {
+            background-color: var(--primary-violet);
+        }
+
+        .btn-clear {
+            background-color: #9ca3af;
+        }
+
+        .message {
+            margin-top: 1rem;
+            padding: 0.8rem;
+            border-radius: 5px;
+            text-align: center;
+            display: none;
+        }
+
+        .error {
+            background-color: #fee2e2;
+            color: #b91c1c;
+            border: 1px solid #f87171;
+            display: block;
+        }
+
+        .success {
+            background-color: #d1fae5;
+            color: #065f46;
+            border: 1px solid #34d399;
+            display: block;
+        }
+
+        /* Table Styles */
+        .cart-section {
+            margin-top: 2rem;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 1rem;
+        }
+
+        th {
+            text-align: left;
+            border-bottom: 2px solid var(--bg-light);
+            padding: 0.5rem;
+            color: var(--primary-violet);
+        }
+
+        td {
+            padding: 0.5rem;
+            border-bottom: 1px solid #f3f4f6;
+        }
+
+        .total-display {
+            text-align: right;
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: var(--secondary-pink);
+            padding-top: 1rem;
+            border-top: 2px dashed var(--bg-light);
+        }
+
+        @media (max-width: 400px) {
+            .buttons {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>Xisaabiyaha Wax-iibsiga</h1>
+
+        <!-- Input Fields -->
+        <div class="input-group">
+            <label for="productName">Magaca Alaabta</label>
+            <input type="text" id="productName" placeholder="Tusaale: Caano">
+        </div>
+
+        <div class="input-group">
+            <label for="price">Qiimaha ($)</label>
+            <input type="number" id="price" step="0.01" placeholder="0.00">
+        </div>
+
+        <div class="input-group">
+            <label for="quantity">Tirada (Qty)</label>
+            <input type="number" id="quantity" placeholder="1">
+        </div>
+
+        <div id="feedback" class="message"></div>
+
+        <div class="buttons">
+            <button class="btn-add" id="addBtn">Ku dar Liiska</button>
+            <button class="btn-clear" id="clearBtn">Tirtir Dhammaan</button>
+        </div>
+
+        <!-- Table Display -->
+        <div class="cart-section" id="cartSection" style="display: none;">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Alaabta</th>
+                        <th>Qty</th>
+                        <th>Total</th>
+                    </tr>
+                </thead>
+                <tbody id="cartItems">
+                    <!-- Items will be added here via JS -->
+                </tbody>
+            </table>
+            <div class="total-display">
+                Isu-geyn: $<span id="grandTotal">0.00</span>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Array lagu keydiyo alaabta (Using Arrays/Objects)
+        let shoppingCart = [];
+
+        // DOM Elements
+        const productNameInput = document.getElementById('productName');
+        const priceInput = document.getElementById('price');
+        const quantityInput = document.getElementById('quantity');
+        const addBtn = document.getElementById('addBtn');
+        const clearBtn = document.getElementById('clearBtn');
+        const cartItemsTable = document.getElementById('cartItems');
+        const grandTotalDisplay = document.getElementById('grandTotal');
+        const feedback = document.getElementById('feedback');
+        const cartSection = document.getElementById('cartSection');
+
+        // Function loogu talagalay Validation
+        function validateInput(name, price, qty) {
+            if (name.trim() === "" || price === "" || qty === "") {
+                return "Fadlan buuxi dhammaan meelaha bannaan.";
+            }
+            if (parseFloat(price) <= 0 || parseInt(qty) <= 0) {
+                return "Qiimaha iyo Tirada waa inay ka weynaadaan eber.";
+            }
+            if (isNaN(price) || isNaN(qty)) {
+                return "Fadlan geli nambar sax ah.";
+            }
+            return null;
+        }
+
+        // Function lagu muujiyo fariimaha (Feedback)
+        function showMessage(msg, type) {
+            feedback.textContent = msg;
+            feedback.className = `message ${type}`;
+            setTimeout(() => {
+                feedback.style.display = 'none';
+            }, 3000);
+        }
+
+        // Function lagu cusbooneysiiyo UI-ga (Dynamic update)
+        function updateUI() {
+            // Nadiifi miiska markasta oo wax lagu darayo
+            cartItemsTable.innerHTML = "";
+            let totalSum = 0;
+
+            if (shoppingCart.length > 0) {
+                cartSection.style.display = 'block';
+            } else {
+                cartSection.style.display = 'none';
+            }
+
+            shoppingCart.forEach((item, index) => {
+                const itemTotal = item.price * item.quantity;
+                totalSum += itemTotal;
+
+                const row = `
+                    <tr>
+                        <td>${item.name}</td>
+                        <td>${item.quantity}</td>
+                        <td>$${itemTotal.toFixed(2)}</td>
+                    </tr>
+                `;
+                cartItemsTable.innerHTML += row;
+            });
+
+            grandTotalDisplay.textContent = totalSum.toFixed(2);
+        }
+
+        // Event Handling: Markii batoonka 'Add' la riixo
+        addBtn.addEventListener('click', () => {
+            const name = productNameInput.value;
+            const price = priceInput.value;
+            const qty = quantityInput.value;
+
+            // Hubinta inputs-ka
+            const errorMessage = validateInput(name, price, qty);
+
+            if (errorMessage) {
+                showMessage(errorMessage, "error");
+                return;
+            }
+
+            // Create Object for the item
+            const newItem = {
+                name: name,
+                price: parseFloat(price),
+                quantity: parseInt(qty)
+            };
+
+            // Add to Array
+            shoppingCart.push(newItem);
+
+            // Feedback success
+            showMessage("Alaabta waa lagu daray!", "success");
+
+            // Clear inputs
+            productNameInput.value = "";
+            priceInput.value = "";
+            quantityInput.value = "";
+
+            // Update display
+            updateUI();
+        });
+
+        // Event Handling: Markii batoonka 'Clear' la riixo
+        clearBtn.addEventListener('click', () => {
+            if (shoppingCart.length === 0) return;
+            
+            shoppingCart = [];
+            updateUI();
+            showMessage("Liiska waa la tirtiray.", "success");
+        });
+    </script>
+</body>
+</html>
